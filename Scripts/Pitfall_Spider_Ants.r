@@ -108,12 +108,15 @@ ggsave("Ant_PF.pdf",
   
 
 # for modeling ####
+# I want to add sun vs shade, but idk which is which yet
+
 
 df_m <- df_c %>% 
   mutate(date = as.Date(Date, "%m/%d/%Y")) %>% 
   mutate_at(3:6, as.factor) %>% 
   relocate(date) %>% 
   select(-2)
+
   
   
   
