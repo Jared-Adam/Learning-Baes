@@ -106,7 +106,14 @@ ggsave("Ant_PF.pdf",
 
   
   
-  
+
+# for modeling ####
+
+df_m <- df_c %>% 
+  mutate(date = as.Date(Date, "%m/%d/%Y")) %>% 
+  mutate_at(3:6, as.factor) %>% 
+  relocate(date) %>% 
+  select(-2)
   
   
   
