@@ -1,11 +1,14 @@
 # packages ####
 library(tidyverse)
+library(here)
 
 # data ####
 
-pf <- X2026_7_23_Pitfall_SA_length
-q <- X2026_7_22_QuadratIDs
+pf.dir <- here('Data', '2026-7-23_Pitfall_SA-length.csv')
+q.dir <- here('Data', '2026-7-22_QuadratIDs.csv')
 
+pf = read.csv(pf.dir)
+q = read.csv(q.dir)
 
 # cleaning and such ####
 
