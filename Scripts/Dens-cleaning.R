@@ -47,3 +47,36 @@ df_2 <- meta %>%
 
 den_df <- bind_rows(df_1, df_2) %>% 
   print(n = Inf)
+
+# get to match the counts df ####
+# first, bring in the count df = df_c
+count_df <- df_c %>% 
+  rename(q_t = qtag) %>% 
+  as_tibble()
+
+count_df %>% 
+  add_count(q_t) %>% 
+  filter(n > 1)
+
+
+# I want to see if there are any duplicate quadrat values
+den_df %>% 
+  add_count(q_t) %>% 
+  filter(n > 1)
+
+den_summ <- den_df %>% 
+  group_by(q_t) %>% 
+  summarise(mean = mean(den_mean)) 
+den_summ %>% 
+  add_count(q_t) %>% 
+  filter(n > 1)
+
+
+metaCt_df <- inner_join(count_df, den_summ, by = 'q_t') %>% 
+  rename(dens_m = mean) %>% 
+  print(n = Inf)
+
+
+
+
+

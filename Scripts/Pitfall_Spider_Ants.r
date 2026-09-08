@@ -55,6 +55,8 @@ df_c <- df %>%
   mutate(qnum = as.factor(qnum)) %>% 
   relocate(Date, el)
 
+# plots ####
+
 spider <- ggplot(df_c, aes(x = el, y = Spiders))+
   geom_smooth(method = 'gam',
               formula = y ~s (x, k =4 ))+

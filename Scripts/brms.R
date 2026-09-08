@@ -6,6 +6,7 @@ library(bayestestR)
 # data ####
 
 df_m
+metaCt_df
 
 
 # basic lm exmaple ####
@@ -18,7 +19,7 @@ plot(lm_f)
 summary(lm_f)
 confint(lm_f)
 
-# bayes with standard prior ####
+# bayes with default prior ####
 
 ## Set up ####
 df_m = df_m %>% mutate(
