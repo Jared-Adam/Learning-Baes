@@ -3,6 +3,9 @@ library(brms)
 library(tidyverse)
 library(performance)
 library(bayestestR)
+library(tidybayes)
+
+
 # data ####
 
 df_m
@@ -19,7 +22,7 @@ plot(lm_f)
 summary(lm_f)
 confint(lm_f)
 
-# bayes with default prior ####
+# bayes ####
 
 ## Set up ####
 df_m = df_m %>% mutate(
@@ -29,9 +32,16 @@ df_m = df_m %>% mutate(
 )
 
 
+## Priors ####
+b_m1_priors = c(
+  set_prior("normal(0, 2)", class = "b"),
+  set_prior("normal(2.2, 1.5)", class = 'Intercept')
+)
+
 
 b_m1 <- brm(Ants ~ elCenterScale + (1 | loc / band),
             family = negbinomial(),
+            prior = b_m1_priors,
             data = df_m,
             control = list(
               adapt_delta = 0.95 # Make more careful steps to reduce divergent transitions
@@ -47,7 +57,7 @@ b_m1 <- brm(Ants ~ elCenterScale + (1 | loc / band),
 b_m1
 
 # Check model fit
-pp_check(b_m1) 
+pp_check(b_m1, ndraws=100) 
   # Model-simulated data ("yrep") should follow the distribution of the
   # observed data ("y")
 
@@ -71,13 +81,34 @@ plot(bf_el)
 extract_draws(b_m1)
 
 
-# new prior ####
+# plot ####
 
-ant_prior <- c(prior(normal(25, 3), class = b, coef = Ants)) # idk what b means
+# Shortcut to plotting
+b_m1_conditional_effects = conditional_effects(b_m1, effects = 'elCenterScale')
+plot(b_m1_conditional_effects, points=TRUE)
 
-b_m2 <- brm(el ~ Ants, data = df_m,
-            prior = ant_prior)
+new_data_b_m1 = df_m %>%
+  data_grid(elCenterScale = seq(
+    min(df_m$elCenterScale),
+    max(df_m$elCenterScale),
+    length=100
+  ))
 
-prior_summary(b_m2)
-summary(b_m2)
-plot(b_m2)
+b_m1_preds = new_data_b_m1 %>%
+  add_epred_draws(b_m1, re_formula=NA) %>%
+  point_interval(.epred, .width=0.95)
+
+# Add raw elevation
+b_m1_preds = b_m1_preds %>%
+  mutate(
+    el = elCenterScale * sd(df_m$el) + mean(df_m$el)
+  )
+
+plot1 = ggplot(aes(x=el, y=.epred), data=b_m1_preds) +
+  geom_line(data = , aes(y=.epred)) +
+  geom_ribbon(data = b_m1_preds, aes(ymin=.lower, ymax=.upper), alpha=.2) +
+  geom_point(data=df_m, aes(y=Ants))
+  
+plot1
+
+ggsave('epic effort.pdf', plot1)
