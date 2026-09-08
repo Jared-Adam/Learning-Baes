@@ -4,7 +4,7 @@ library(tidyverse)
 library(performance)
 library(bayestestR)
 library(tidybayes)
-
+library(cmdstanr)
 
 # data ####
 
@@ -37,7 +37,9 @@ b_m1_priors = c(
   set_prior("normal(0, 2)", class = "b"),
   set_prior("normal(2.2, 1.5)", class = 'Intercept')
 )
-
+# look at the prior 
+median(log(df_m$Ants))
+curve(dnorm(x, mean = 2.2, sd = 2), from = log(0.01), to = log(max(df_m$Ants)))
 
 b_m1 <- brm(Ants ~ elCenterScale + (1 | loc / band),
             family = negbinomial(),
@@ -80,7 +82,7 @@ plot(bf_el)
 
 extract_draws(b_m1)
 
-
+ 
 # plot ####
 
 # Shortcut to plotting
