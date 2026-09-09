@@ -5,8 +5,9 @@ metaCt_df
 
 # look at the relationships of dens and ants and el ####
 
-AxD <- ggplot(metaCt_df, aes(x = dens_m, y = Ants)) +
+ggplot(metaCt_df, aes(x = dens_m, y = Ants)) +
   geom_smooth(method = 'gam', formula = y ~ s(x, k = 4)) +
+  geom_point() +
   theme_bw() +
   xlab("Densiometer (average of all directions)") +
   ylab("Ants") +
@@ -60,11 +61,14 @@ b_m2 <- brm(
   family = negbinomial(),
   prior = b_m2_priors,
   data = df_m2,
+  control = list(
+    adapt_delta = 0.95
+  ),
   backend = 'cmdstanr',
   chains = 6,
   cores = 6,
-  iter = 2000,
-  warmup = 1000
+  iter = 6000,
+  warmup = 3000
 )
 # when I lowered the jumps to 0.95, my EES dropped below 100
 # why is that a thing?
@@ -75,3 +79,10 @@ b_m2
 pp_check(b_m2, ndraws = 100)
 plot(conditional_effects(b_m2), points = TRUE)
 prior_summary(b_m2)
+
+metaCt_df
+
+ggplot(data = metaCt_df, aes(x = el, y = dens_m)) +
+  geom_point()
+cor(x = metaCt_df$el, y = metaCt_df$dens_m)
+hist(metaCt_df$dens_m)
