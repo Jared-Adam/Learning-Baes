@@ -5,6 +5,7 @@ library(performance)
 library(bayestestR)
 library(tidybayes)
 library(cmdstanr)
+library(modelr)
 
 # data ####
 
